@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adivinha Aí, Zé</title>
+<meta name="claude:search" content="Adivinha Aí, Zé é um sorteador com efeitos sonoros de programa de auditório, de desafios para jogo de mímica e desenho em grupo, em português. Sorteia palavras, expressões e cenas por categoria e dificuldade, com cronômetro, placar por times ou por jogador individual, pontos que caem a cada dica usada e sorteio aleatório de quem faz e dicas progressivas escondidas para quem vai fazer a mímica ou o desenho. Visual escuro com azul e vermelho, feito para celular.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#09090c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Adivinha Aí, Zé">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+@font-face{font-family:Fredoka;src:url(Fredoka.ttf) format("truetype");font-weight:300 700;font-display:swap}
+:root{color-scheme:dark;--bg:#09090c;--card:#14141b;--line:#262631;--ink:#f3f3f7;--mut:#9a9aab;--blue:#1f6bff;--red:#e8263d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+main{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left))}
+body{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}input{user-select:text;-webkit-user-select:text}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+h1{font-size:clamp(24px,6.5vw,34px);line-height:1.05;margin:0;font-weight:700;letter-spacing:-.5px}
+h1 b{color:var(--blue)}h1 i{font-style:normal;color:var(--red)}
+.ghost{background:var(--card);border:1px solid var(--line);padding:0 14px;font-size:15px}
+.score{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.team{border-radius:18px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;border:2px solid transparent;transition:.2s}
+.team.a{background:#0f1f45}.team.b{background:#3d0d15}
+.team.on.a{border-color:var(--blue)}.team.on.b{border-color:var(--red)}
+.team span{font-size:15px;color:#cfd2e0}.team strong{font-size:30px;line-height:1}
+.team small{display:block;font-size:12px;color:var(--mut)}
+.stage{position:relative;border-radius:28px;background:linear-gradient(160deg,#121a33 0%,#0d0d13 50%,#2a0c13 100%);border:1px solid var(--line);padding:22px 18px;min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.stage svg.deco{position:absolute;inset:0;width:100%;height:100%;opacity:.16;pointer-events:none}
+.pts{background:#f5c518;color:#09090c;font-weight:700}
+.tag{display:inline-flex;gap:6px;align-items:center;font-size:14px;padding:4px 12px;border-radius:99px;background:#ffffff14;margin:0 3px 6px}
+.word{font-size:clamp(32px,9vw,46px);line-height:1.08;font-weight:700;margin:12px 0 6px;overflow-wrap:break-word}
+.big{width:100%;font-size:21px;font-weight:600;padding:16px;margin-top:10px}
+.blue{background:var(--blue)}.red{background:var(--red)}.dark{background:#ffffff14}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:10px}
+.row button{font-size:18px;font-weight:600;padding:12px}
+.timer{font-size:64px;font-weight:700;line-height:1;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.bar{height:8px;border-radius:9px;background:#ffffff14;width:100%;overflow:hidden;margin:6px 0 4px}
+.bar div{height:100%;background:var(--blue);transition:width 1s linear}
+.hints{width:100%;text-align:left;margin-top:12px}
+.hint{background:#ffffff0d;border-left:4px solid var(--blue);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:16px}
+.hint b{color:#8fb3ff;font-weight:600;display:block;font-size:13px}
+.hint.d{border-color:var(--red)}.hint.d b{color:#ff8f9d}
+.mut{color:var(--mut);font-size:14px}
+.hand{font-size:70px;line-height:1;margin-bottom:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:14px}
+.panel h2{font-size:19px;margin:0 0 10px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.opts button{background:#ffffff0d;border:1px solid var(--line);padding:0 14px;font-size:15px}
+.opts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue)}
+.opts.r button[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+label.l{display:block;font-size:14px;color:var(--mut);margin-bottom:6px}
+.foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.solo{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.pl{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:6px 12px;display:flex;gap:10px;align-items:center;font-size:15px}.pl strong{font-size:20px}.pl.on{border-color:var(--blue);background:#0f1f45}
+.prow{display:flex;gap:8px;margin-bottom:8px}.prow input{flex:1;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:#0d0d12;color:var(--ink)}.prow button{background:#3d0d15;padding:0 14px}
+.who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.who button{background:#ffffff14;padding:0 16px;font-size:17px}
+.over{position:fixed;inset:0;background:#000c;display:none;align-items:flex-end;justify-content:center;z-index:9}
+.over.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 16px 28px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1><b>Adivinha Aí,</b> <i>Zé</i></h1>
+  <div style="display:flex;gap:8px"><button class="ghost" id="mute" aria-label="Ligar ou desligar o som">Som: ligado</button><button class="ghost" id="cfgBtn" aria-label="Ajustes do jogo">Ajustes</button></div>
+</header>
+<div class="solo" id="solo"></div>
+<div class="score" id="teams">
+  <div class="team a" id="tA"><div><span>Time Azul</span><small>toque p/ editar</small></div><strong id="sA">0</strong></div>
+  <div class="team b" id="tB"><div><span>Time Vermelho</span><small>toque p/ editar</small></div><strong id="sB">0</strong></div>
+</div>
+<section class="stage" id="stage" aria-live="polite">
+  <svg class="deco" viewBox="0 0 400 420" preserveAspectRatio="none" aria-hidden="true"><path d="M20 380 C80 300 60 220 140 200 S240 260 300 160 360 60 390 40" fill="none" stroke="#1f6bff" stroke-width="6" stroke-linecap="round"/><path d="M10 90 C70 70 110 140 170 110 S260 20 330 70" fill="none" stroke="#e8263d" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 14"/><circle cx="330" cy="340" r="40" fill="none" stroke="#e8263d" stroke-width="5"/><path d="M60 280 l20 -40 20 40 z" fill="none" stroke="#1f6bff" stroke-width="5"/></svg>
+  <div id="view" style="position:relative;width:100%"></div>
+</section>
+<div class="panel foot">
+  <span class="mut" id="left"></span>
+  <button class="ghost" id="resetDeck">Reembaralhar tudo</button>
+</div>
+<p class="mut" style="text-align:center;margin-top:14px">Repertório próprio com 436 desafios. As dicas aparecem só para quem está segurando o celular.</p>
+</main>
+
+<div class="over" id="over" role="dialog" aria-modal="true" aria-label="Ajustes">
+  <div class="sheet">
+    <div class="foot" style="margin-bottom:12px"><h2 style="margin:0;font-size:22px">Ajustes</h2><button class="ghost" id="closeCfg">Fechar</button></div>
+    <label class="l">Jogar em</label><div class="opts" id="oPlay"></div>
+    <div id="plBox" style="margin-bottom:14px"><label class="l">Jogadores (cada um faz na sua vez; quem acerta e quem fez ganham os pontos)</label><div id="plList"></div><button class="ghost" id="addPl" style="width:100%">Adicionar jogador</button><label class="l" style="margin-top:14px">Quem faz a próxima</label><div class="opts" id="oOrder" style="margin-bottom:0"></div><p class="mut" style="margin:6px 0 0">No sorteio, todo mundo faz uma vez antes de alguém repetir, e ninguém faz duas seguidas.</p></div>
+    <label class="l">Modo</label><div class="opts" id="oMode"></div>
+    <label class="l">Dificuldade</label><div class="opts r" id="oDif"></div>
+    <label class="l">Tempo por rodada</label><div class="opts" id="oTime"></div>
+    <label class="l">Categorias</label><div class="opts" id="oCat"></div>
+    <label class="l">Placar</label>
+    <div class="opts"><button id="zeroScore">Zerar placar</button><button id="restart" style="background:#3d0d15;border-color:var(--red)">Reiniciar jogo do zero</button><button class="tm" id="renameA">Renomear Azul</button><button class="tm" id="renameB">Renomear Vermelho</button></div>
+    <div id="restartBox" style="display:none;background:#3d0d15;border-radius:14px;padding:12px;margin-bottom:12px"><p style="margin:0 0 10px">Zera o placar, volta todos os desafios pro baralho e recomeça do primeiro jogador ou time. Nomes e ajustes ficam. Confirmar?</p><div class="row" style="margin:0"><button class="red" id="restartYes">Sim, reiniciar</button><button class="dark" id="restartNo">Cancelar</button></div></div>
+    <div id="renameBox" style="display:none;gap:8px;margin-bottom:12px"><input id="renameIn" maxlength="18" style="flex:1;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0d0d12;color:var(--ink)"><button class="blue" id="renameOk" style="padding:0 16px">Salvar</button></div>
+  </div>
+</div>
+
+<script>
+{
+const CATS={
+obj:{n:'Objetos',m:'Mostre o tamanho com as mãos e finja usar o objeto do jeito mais típico.',d:'Desenhe a forma principal bem grande e depois o detalhe que só ele tem.'},
+acao:{n:'Ações',m:'Faça a ação em câmera lenta e exagere cada movimento.',d:'Desenhe um bonequinho fazendo a ação, com setas e risquinhos de movimento.'},
+bicho:{n:'Bichos',m:'Use o corpo: patas, rabo, orelhas, jeito de andar. Sem som!',d:'Comece pelo detalhe marcante do bicho: tromba, pescoço, listras, casco.'},
+gente:{n:'Gente e profissões',m:'Mostre a ferramenta de trabalho, o uniforme e o gesto que a pessoa repete o dia todo.',d:'Desenhe a pessoa segurando o objeto que ela sempre carrega.'},
+lugar:{n:'Lugares',m:'Mostre o que as pessoas fazem lá dentro e como chegam.',d:'Desenhe o prédio ou a paisagem e coisas típicas em volta.'},
+comida:{n:'Comidas',m:'Finja preparar, servir ou comer e mostre a reação de quem prova.',d:'Desenhe o prato, o recipiente onde vem e o ingrediente principal.'},
+cena:{n:'Cenas e histórias',m:'Monte a cena com pessoas imaginárias e troque de personagem virando o corpo.',d:'Faça uma tirinha de 2 ou 3 quadros contando o que acontece.'},
+expr:{n:'Expressões e ditados',m:'Encene o sentido ao pé da letra, uma palavra de cada vez.',d:'Desenhe o sentido literal, palavra por palavra, lado a lado.'},
+lazer:{n:'Esportes e lazer',m:'Mostre o movimento do jogo e o equipamento usado.',d:'Desenhe a quadra, o campo ou o objeto que se usa nesse esporte.'}
+};
+// Formato: "Nome|dificuldade(1-3)|dica mímica|dica desenho"
+const RAW={
+obj:`Guarda-chuva|1
+Escova de dente|1
+Celular|1
+Óculos|1
+Cadeira|1
+Relógio|1
+Chave|1
+Tesoura|1
+Martelo|1
+Garfo|1
+Copo|1
+Bola|1
+Livro|1
+Lápis|1
+Mochila|1
+Sapato|1
+Chapéu|1
+Vela|1
+Cama|1
+Televisão|1
+Bicicleta|1
+Pente|1
+Balde|1
+Escada|1
+Vassoura|1
+Travesseiro|1
+Violão|1
+Câmera fotográfica|1
+Lanterna|1
+Espelho|1
+Controle remoto|1
+Secador de cabelo|2|Segure algo na mão, aponte para a cabeça e balance o cabelo com a outra mão; faça cara de vento quente.|Desenhe uma pistola com bocal largo soltando ondinhas na direção de uma cabeça cabeluda.
+Liquidificador|2|Coloque coisas num copo alto, aperte um botão e trema o corpo todo como se estivesse girando.|Desenhe um jarro em cima de uma base com botões e um redemoinho dentro.
+Ventilador|2|Gire a cabeça devagar de um lado pro outro com os braços girando à frente do rosto.|Desenhe hélice dentro de uma grade redonda em cima de uma haste.
+Aspirador de pó|2|Empurre um cano imaginário pelo chão e faça cara de quem puxa tudo com força.|Desenhe uma caixinha com rodinhas, mangueira e sujeira sendo sugada.
+Ferro de passar|2|Deslize a mão espalmada sobre uma mesa, depois levante e sopre a ponta do dedo como se queimasse.|Desenhe um triângulo com alça em cima de uma camisa amassada, com vapor saindo.
+Cofrinho|2|Coloque uma moeda imaginária numa fenda e depois chacoalhe algo perto do ouvido.|Desenhe um porquinho com uma fenda nas costas e moedas caindo.
+Ampulheta|2|Junte as mãos em forma de X, vire de cabeça pra baixo e faça dedinhos caindo como areia.|Desenhe dois triângulos ponta com ponta, areia em cima e um montinho embaixo.
+Paraquedas|2|Pule de algo alto, puxe uma cordinha e flutue devagar segurando cordas acima da cabeça.|Desenhe uma meia-lua grande com cordinhas descendo até um bonequinho.
+Bússola|2|Segure algo plano na palma, gire o corpo e aponte firme numa direção com cara de explorador.|Desenhe um círculo com uma agulha e as letras N S L O nas pontas.
+Microfone|1
+Fone de ouvido|1
+Abajur|2|Aperte um interruptor imaginário ao lado da cama e faça cara de luz suave pra ler.|Desenhe uma cúpula em cima de um pé, em cima de uma mesinha de cabeceira.
+Grampeador|2|Junte papéis, coloque entre as mãos e bata com a palma de cima com força.|Desenhe a peça em forma de boca fechando sobre papéis, com um grampo em U.
+Termômetro|2|Coloque algo debaixo do braço, espere, tire e olhe com cara de preocupação.|Desenhe um palitinho com bolinha vermelha e números, ao lado de um bonequinho suado.
+Algema|2|Junte os pulsos e tente separar sem conseguir, olhando para trás com medo.|Desenhe dois círculos ligados por uma correntinha.
+Âncora|2|Jogue algo muito pesado pela borda de um barco e veja afundar.|Desenhe a forma de cruz com gancho embaixo presa a uma corda e um barco.
+Pipa|1
+Balança|2|Suba em algo, olhe pra baixo, faça cara de susto e desça disfarçando.|Desenhe uma plataforma com um mostrador de ponteiro e pezinhos em cima.
+Extintor de incêndio|2|Puxe um pino, aponte uma mangueira curta e espalhe para os lados apagando algo.|Desenhe um cilindro vermelho com mangueira e um fogo sendo apagado.
+Cadeado|2|Passe algo por uma argola, aperte para fechar e depois tente abrir sem a chave.|Desenhe um retângulo com um arco em cima e um buraco de fechadura.
+Varal|2|Pegue roupas molhadas de um balde e prenda numa linha no alto com pregadores.|Desenhe uma linha entre dois postes com roupas penduradas e pregadores.
+Pregador de roupa|3|Faça o gesto de pinça com dois dedos abrindo e fechando, depois prenda numa linha imaginária.|Desenhe uma peça com mola no meio prendendo uma meia numa corda.
+Telescópio|2|Encoste um olho num tubo comprido apontado para o céu e aponte para estrelas.|Desenhe um tubo num tripé apontado para a lua e estrelas.
+Cabide|2|Pendure uma camisa num gancho com os ombros e coloque no armário.|Desenhe o triângulo com gancho em cima segurando uma camisa.
+Carrinho de supermercado|2|Empurre algo com as duas mãos, pare e coloque coisas das prateleiras dentro.|Desenhe uma cesta de grade com rodinhas e alça, cheia de compras.
+Mala de viagem|1
+Peruca|3|Tire o cabelo inteiro da cabeça como se fosse um chapéu e coloque de volta torto.|Desenhe uma careca e, ao lado, um tufo de cabelo flutuando com uma seta.
+Dentadura|3|Tire os dentes da boca, coloque num copo d'água e sorria murcho.|Desenhe um copo d'água com dentes sorrindo dentro.
+Controle de videogame|1
+Panela de pressão|3|Feche a tampa travando, espere, faça um chiado com a mão girando em cima e se afaste com medo.|Desenhe uma panela com válvula girando e vapor apitando.
+Despertador|1
+Lupa|2|Segure um cabo com uma lente na frente do olho e examine algo de pertinho, como detetive.|Desenhe um círculo com cabo e um olho enorme do outro lado.
+Tapete voador|3|Sente de pernas cruzadas e balance o corpo todo como se voasse por cima das nuvens.|Desenhe um tapete com franjas sobre nuvens com um bonequinho sentado.
+Boia|2|Vista algo pela cabeça até a cintura e boie balançando na água.|Desenhe um anel listrado na água com uma criança dentro.
+Escorredor de macarrão|3|Despeje uma panela num pote cheio de furinhos e sacuda para escorrer.|Desenhe uma tigela com furinhos pingando e fios de macarrão em cima.
+Saca-rolhas|3|Gire o pulso várias vezes em cima de uma garrafa e puxe com força até fazer pop.|Desenhe uma espiral de metal entrando numa rolha de garrafa.
+Banheira|1
+Geladeira|1
+Rede de dormir|2|Deite balançando de um lado para o outro com os braços atrás da cabeça.|Desenhe um pano em forma de U preso entre duas árvores.
+Coroa|1
+Varinha mágica|2|Gire um palitinho no ar fazendo faíscas e transforme alguém em sapo.|Desenhe um palito com uma estrela na ponta soltando brilhos.
+Bumerangue|2|Arremesse algo girando, espere olhando ao longe e se abaixe quando ele volta.|Desenhe um V curvo com setas indo e voltando.`,
+acao:`Dormir|1
+Nadar|1
+Correr|1
+Dançar|1
+Pular corda|1
+Escovar os dentes|1
+Chorar|1
+Rir|1
+Espirrar|1
+Bocejar|1
+Tomar banho|1
+Cozinhar|1
+Dirigir|1
+Pescar|1
+Pintar a parede|1
+Lavar louça|1
+Varrer|1
+Ler|1
+Tirar uma selfie|1
+Assobiar|2|Faça um biquinho bem marcado e mexa os dedos no ar como notas musicais saindo da boca.|Desenhe um rosto de biquinho com notas musicais saindo.
+Roncar|2|Durma de boca aberta e mostre o peito subindo enorme; cutuque alguém do lado que reclama.|Desenhe alguém dormindo com vários Z e um vizinho tampando os ouvidos.
+Tropeçar|1
+Cochilar no ônibus|2|Sente segurando uma barra, a cabeça vai caindo devagar e acorda num susto.|Desenhe uma janela de ônibus com alguém babando encostado no vidro.
+Fazer as malas|2|Dobre roupas, coloque numa caixa, sente em cima para fechar o zíper.|Desenhe uma mala explodindo de roupas com alguém sentado em cima.
+Mandar mensagem|1
+Fazer flexão|1
+Meditar|2|Sente de pernas cruzadas, olhos fechados, dedos em círculo nos joelhos e respire fundo.|Desenhe um bonequinho de pernas cruzadas flutuando com um balão de pensamento vazio.
+Passar maquiagem|1
+Fazer a barba|1
+Trocar fralda|2|Deite um bebê imaginário, tape o nariz, troque o pano e jogue o sujo fora com cara de nojo.|Desenhe um bebê de fralda e uma fralda com moscas voando.
+Trocar pneu|2|Agache, gire uma chave em cruz, levante o carro com manivela e role uma roda.|Desenhe um carro inclinado em cima de um macaco e uma roda solta ao lado.
+Andar de skate|1
+Equilibrar na corda bamba|2|Ande pé ante pé numa linha reta com os braços abertos balançando.|Desenhe uma corda entre dois postes altos e um bonequinho de braços abertos.
+Plantar uma árvore|2|Cave um buraco, coloque uma semente, cubra, regue e mostre crescendo com as mãos.|Desenhe uma pá, um buraco e uma mudinha com regador.
+Dar um mergulho|1
+Ordenhar uma vaca|2|Sente num banquinho e puxe tetas imaginárias alternando as mãos, num balde.|Desenhe uma vaca, um banquinho e um balde com leite espirrando.
+Soprar velas|1
+Fazer malabarismo|2|Jogue três bolinhas imaginárias em círculo, acompanhando com os olhos.|Desenhe mãos jogando bolas em arco no ar.
+Esquiar|2|Fique com os joelhos dobrados, segure bastões e deslize zigue-zague descendo.|Desenhe uma montanha de neve e um bonequinho com duas tábuas nos pés.
+Remar|1
+Atravessar a rua|2|Olhe para um lado, para o outro, espere um sinal e atravesse rápido as listras.|Desenhe uma faixa de pedestres e um semáforo com bonequinho verde.
+Procurar as chaves|2|Bata nos bolsos com aflição, revire a bolsa, olhe embaixo das almofadas.|Desenhe uma porta trancada e um balão de pensamento com uma chave e ponto de interrogação.
+Pedir carona|1
+Acordar atrasado|2|Durma, abra os olhos, olhe o pulso, arregale os olhos e saia correndo vestindo a calça.|Desenhe um despertador marcando tarde e alguém pulando da cama.
+Fazer tatuagem|2|Estique o braço, faça cara de dor enquanto outra pessoa vibra uma caneta no seu braço.|Desenhe um braço com um coração desenhado e uma maquininha zunindo.
+Escalar|1
+Assar um bolo|2|Misture numa tigela, despeje numa forma, coloque no forno e espere ele crescer.|Desenhe um forno com um bolo crescendo e um relógio.
+Fazer xixi no mato|3|Olhe para os lados disfarçando, vire de costas para uma árvore e assobie olhando o céu.|Desenhe uma árvore com uma pessoa de costas e um passarinho tampando os olhos.
+Hipnotizar alguém|3|Balance um relógio de cordinha na frente de alguém e faça a pessoa ficar de olho revirado e braços para a frente.|Desenhe um pêndulo balançando e uma pessoa com espirais nos olhos.
+Engolir uma mosca|3|Fale de boca aberta, pare, engasgue, bata no peito e faça cara de nojo.|Desenhe uma boca aberta com uma mosca entrando e linhas de surpresa.
+Levar choque|2|Encoste o dedo numa tomada e trema o corpo todo com o cabelo em pé.|Desenhe uma tomada com raio e um bonequinho de cabelo espetado.
+Patinar no gelo|2|Deslize um pé de cada vez, braços para trás, e gire no final.|Desenhe uma bota com lâmina riscando um lago congelado.
+Fazer cosquinha|1
+Fazer churrasco|2|Abane o carvão, vire espetos e corte um pedaço com uma faca para provar.|Desenhe uma churrasqueira com espetos e fumacinha.
+Desfilar na passarela|2|Ande cruzando as pernas, mão na cintura, pare, olhe para o lado e volte girando.|Desenhe uma passarela comprida com flashes de câmeras dos dois lados.
+Fazer um pedido para estrela cadente|3|Olhe para o céu, aponte algo passando rápido, feche os olhos e junte as mãos pedindo.|Desenhe uma estrela com rastro e alguém de olhos fechados com mãos juntas.
+Tentar matar um mosquito|2|Siga algo voando com os olhos, bata palma no ar várias vezes e no fim dê um tapa no próprio rosto.|Desenhe um mosquito com trajeto em zigue-zague e mãos batendo atrás.
+Desentupir a pia|3|Empurre um cabo com ventosa para cima e para baixo com força e se afaste do respingo.|Desenhe uma pia com água suja e um desentupidor de borracha.
+Fazer embaixadinha|2|Chute uma bola para cima com o pé várias vezes, contando nos dedos.|Desenhe um pé com uma bola no ar e o número 10 ao lado.`,
+bicho:`Cachorro|1
+Gato|1
+Elefante|1
+Macaco|1
+Cobra|1
+Galinha|1
+Peixe|1
+Cavalo|1
+Leão|1
+Coelho|1
+Sapo|1
+Pato|1
+Vaca|1
+Porco|1
+Borboleta|1
+Tartaruga|1
+Girafa|1
+Jacaré|1
+Canguru|1
+Pinguim|1
+Tubarão|1
+Aranha|1
+Abelha|1
+Formiga|1
+Urso|1
+Coruja|2|Arregale os olhos, gire a cabeça bem devagar quase de costas e pisque lentamente.|Desenhe olhos enormes redondos num galho, com lua ao fundo.
+Morcego|2|Pendure-se de cabeça para baixo com os braços cruzados como asas fechadas.|Desenhe asas pontudas de capa e uma caverna com lua.
+Polvo|2|Mexa os braços e as pernas de forma mole, como muitos braços ondulando, e solte uma nuvem de tinta.|Desenhe uma cabeça redonda com oito braços cheios de ventosas.
+Camaleão|3|Fique parado, mova um olho de cada vez e dispare a língua para pegar um inseto.|Desenhe um lagarto num galho metade de uma cor, metade de outra, com olhos girando.
+Bicho-preguiça|2|Mova-se em câmera lentíssima, abrace um tronco imaginário e boceje devagar.|Desenhe um bicho pendurado de cabeça para baixo num galho, sorrindo com sono.
+Pavão|2|Abra os braços atrás do corpo como um leque e desfile se exibindo.|Desenhe um pássaro com um leque enorme de penas com olhinhos.
+Caranguejo|2|Ande de lado com as mãos abrindo e fechando como pinças.|Desenhe um corpo oval com pinças grandes e patinhas andando de lado.
+Flamingo|2|Fique num pé só com o pescoço curvado e as mãos no peito.|Desenhe uma ave de pernas finas, numa perna só, pescoço em S.
+Avestruz|2|Corra com o pescoço esticado e depois enterre a cabeça no chão.|Desenhe um pássaro grande com cabeça enterrada num buraco.
+Pica-pau|2|Bata a cabeça repetidamente num tronco e mostre o topete.|Desenhe um passarinho de topete fazendo buraco num tronco.
+Lagarta|2|Deite e se arraste contraindo e esticando o corpo.|Desenhe vários círculos em fila com antenas comendo uma folha.
+Escorpião|3|Ande com as mãos de pinça e levante um braço curvado acima da cabeça como ferrão.|Desenhe um corpo com pinças e um rabo curvado com ferrão.
+Golfinho|2|Salte fazendo arco com o corpo e bata palminhas como nadadeiras.|Desenhe um peixe sorridente pulando em arco sobre as ondas.
+Baleia|2|Encha as bochechas, nade devagar enorme e solte um jato d'água pela cabeça.|Desenhe um corpo gigante com jato d'água saindo do topo.
+Gorila|2|Bata no peito com os punhos e ande apoiado nos nós dos dedos.|Desenhe um macacão peludo batendo no peito.
+Zebra|2|Mostre listras passando o dedo no corpo e galope.|Desenhe um cavalo com listras.
+Rinoceronte|2|Coloque um punho na ponta do nariz como chifre e avance pesado.|Desenhe um bicho grande e pesado com chifre no nariz.
+Hipopótamo|2|Abra a boca enorme com os braços como mandíbula e afunde na água.|Desenhe só os olhinhos e narinas aparecendo na água e uma bocarra aberta.
+Tamanduá|3|Estique o nariz com o braço e mova a língua rápido entrando num formigueiro.|Desenhe um focinho longuíssimo e um formigueiro com língua entrando.
+Ouriço|3|Encolha-se numa bola e coloque os dedos espetados para cima nas costas.|Desenhe uma bolinha com muitos espinhos e focinho.
+Água-viva|3|Abra e feche as mãos acima da cabeça como um guarda-chuva e balance os dedos para baixo.|Desenhe um sino transparente com fios ondulando embaixo.
+Cavalo-marinho|3|Ande pulinhando com a barriga para fora e o rabo enrolado.|Desenhe um bichinho de focinho comprido e rabo em espiral.
+Papagaio|2|Pouse no ombro de alguém e repita os gestos da pessoa.|Desenhe um pássaro colorido de bico curvo num poleiro com balão de fala.
+Esquilo|2|Encha as bochechas, segure uma noz com as duas mãos e roa rapidinho.|Desenhe um bichinho de rabo enorme e fofo segurando uma noz.
+Mosquito|2|Voe zunindo perto da orelha de alguém e pique com o dedo como agulha.|Desenhe um inseto magrinho com uma agulha no nariz.
+Lhama|3|Faça pescoço comprido, olhe com desprezo e cuspa em alguém.|Desenhe um bicho peludo de pescoço longo cuspindo.
+Unicórnio|2|Coloque um dedo na testa como chifre e galope brilhando.|Desenhe um cavalo com um chifre em espiral na testa e arco-íris.
+Dragão|2|Bata asas grandes e solte fogo pela boca.|Desenhe um lagarto alado soltando fogo.
+Lobo|2|Uive para a lua com a cabeça para trás.|Desenhe um cachorro magro uivando para a lua cheia num morro.
+Minhoca|2|Deite e se mexa ondulando sem braços.|Desenhe uma linha ondulada saindo da terra, com olhinhos.`,
+gente:`Médico|1
+Bombeiro|1
+Policial|1
+Professor|1
+Cozinheiro|1
+Palhaço|1
+Dentista|2|Peça para alguém abrir a boca, aponte uma luz e use um motorzinho fazendo cara de concentração.|Desenhe uma boca aberta enorme com um dente e uma broca.
+Fotógrafo|1
+Pirata|1
+Astronauta|1
+Mágico|1
+Carteiro|2|Coloque cartas numa caixa de correio e fuja de um cachorro.|Desenhe alguém com uma bolsa de cartas e um cachorro atrás.
+Pedreiro|2|Passe massa com uma colher, coloque um tijolo e bata em cima.|Desenhe uma parede de tijolos sendo levantada com um balde de massa.
+Garçom|2|Equilibre uma bandeja numa mão e anote pedidos com a outra.|Desenhe alguém de gravata borboleta com bandeja e toalha no braço.
+Juiz de futebol|2|Apite, mostre um cartão para cima e aponte para fora.|Desenhe um apito e um cartão vermelho levantado.
+Cabeleireiro|2|Corte o ar com tesoura atrás da cabeça de alguém sentado e mostre o espelho.|Desenhe uma cadeira, tesoura e mechas de cabelo caindo.
+Salva-vidas|2|Fique em cima de uma cadeira alta, aponte para o mar, apite e corra com uma boia.|Desenhe uma torre de praia com alguém de boia vermelha.
+Motorista de ônibus|2|Gire um volante gigante, abra a porta com uma alavanca e cobre a passagem.|Desenhe um ônibus com um motorista e uma fila de passageiros.
+Cientista maluco|2|Misture tubos que explodem e faça cabelo em pé com risada maligna.|Desenhe óculos, jaleco, cabelo espetado e frascos borbulhando.
+Detetive|2|Ande na ponta dos pés com uma lupa seguindo pegadas no chão.|Desenhe chapéu, lupa e pegadas.
+Ninja|2|Movimente-se agachado, silencioso, e lance estrelinhas.|Desenhe alguém todo de preto só com os olhos aparecendo.
+Rei|1
+Princesa|1
+Bruxa|1
+Vampiro|2|Puxe uma capa até o nariz, mostre os caninos e se esconda da luz.|Desenhe dentes pontudos, capa de gola alta e morcegos.
+Zumbi|2|Ande duro com os braços para a frente, cabeça torta e boca aberta.|Desenhe um bonequinho de braços esticados e roupas rasgadas saindo de um túmulo.
+Super-herói|1
+Fantasma|1
+Robô|1
+Sereia|2|Sente com as pernas juntas balançando como cauda e penteie o cabelo.|Desenhe metade gente, metade peixe numa pedra.
+Caubói|2|Gire um laço no ar, ande de pernas abertas e tire o chapéu.|Desenhe chapéu largo, bota de espora e um laço.
+Encanador|2|Deite debaixo de uma pia, aperte um cano com uma chave e leve um jato d'água no rosto.|Desenhe uma pia com cano vazando e alguém com chave inglesa.
+DJ|2|Segure um fone num ouvido só e arraste um disco para frente e para trás.|Desenhe duas pickups, fones e pessoas dançando.
+Personal trainer|3|Conte nos dedos as repetições de alguém, grite incentivo e mostre o músculo.|Desenhe alguém com apito e prancheta ao lado de pessoa suando com halteres.
+Influenciador digital|3|Fale animado para o celular, faça coração com as mãos e peça para seguirem.|Desenhe um celular com um rosto, corações e um contador de seguidores.
+Goleiro|1
+Maestro|2|Balance uma varinha no ar com os braços abertos e feche o punho para o silêncio.|Desenhe alguém com varinha de frente para músicos com partitura.
+Jardineiro|2|Pode arbustos com uma tesoura grande e regue as flores.|Desenhe uma tesoura de poda, regador e flores.
+Piloto de avião|2|Ajuste o quepe, mexa em vários botões e fale no microfone para os passageiros.|Desenhe uma cabine de avião com alguém de quepe.
+Babá|2|Embale um bebê, dê mamadeira e corra atrás de uma criança.|Desenhe alguém com carrinho de bebê e uma criança pendurada na perna.
+Bailarina|1
+Lixeiro|2|Corra atrás de um caminhão, pegue sacos e jogue para dentro pendurado na traseira.|Desenhe um caminhão de lixo com alguém pendurado atrás.
+Vendedor ambulante|3|Carregue algo no ombro, anuncie com a mão na boca e ofereça para as pessoas na praia.|Desenhe alguém com uma caixa de isopor na areia.
+Faxineira|2|Passe pano no chão de joelhos e torça o pano num balde.|Desenhe balde, rodo e chão brilhando.
+Escritor|2|Escreva, amasse o papel, jogue fora, coce a cabeça e escreva de novo.|Desenhe uma máquina de escrever com papéis amassados no chão.
+Escoteiro|3|Faça uma saudação com três dedos, arme uma barraca e dê nó numa corda.|Desenhe lenço no pescoço, chapéu e uma barraca com fogueira.
+Sósia|3|Fique em frente a alguém e copie cada gesto ao mesmo tempo, como um espelho; aponte que são iguais.|Desenhe duas pessoas idênticas com sinal de igual entre elas.
+Fofoqueiro|3|Cochiche no ouvido de alguém, olhe para os lados e cubra a boca com a mão.|Desenhe alguém atrás de uma cortina com orelha enorme e balões de fala.`,
+lugar:`Praia|1
+Escola|1
+Hospital|1
+Cinema|1
+Restaurante|1
+Igreja|1
+Piscina|1
+Parque|1
+Supermercado|1
+Aeroporto|1
+Fazenda|1
+Banheiro|1
+Academia|2|Levante pesos, corra numa esteira e se olhe no espelho.|Desenhe uma esteira, halteres e um espelho grande.
+Biblioteca|2|Pegue livros na estante e faça "psiu" com o dedo nos lábios.|Desenhe estantes de livros e alguém com dedo na boca.
+Zoológico|2|Ande olhando para jaulas, aponte bichos e jogue pipoca.|Desenhe grades com animais atrás e um portão de entrada.
+Circo|2|Aponte para cima vendo um trapézio, aplauda e faça mímica de palhaço.|Desenhe uma lona listrada com bandeirinha no topo.
+Deserto|2|Ande se arrastando com calor, abane o rosto e procure água desesperado.|Desenhe dunas, sol forte, cacto e camelo.
+Floresta|2|Afaste galhos do caminho, olhe árvores altas e se assuste com barulhos.|Desenhe muitas árvores juntas e uma trilha.
+Vulcão|2|Mostre uma montanha com as mãos e exploda os braços para cima com fumaça.|Desenhe uma montanha com lava saindo do topo.
+Castelo|2|Faça torres com as mãos, abaixe uma ponte levadiça e acene como rei.|Desenhe torres com ameias e bandeiras e um fosso.
+Delegacia|2|Algeme alguém, tire a foto de frente e de perfil e feche a grade.|Desenhe uma grade de cela e um balcão com uma estrela.
+Shopping|2|Ande carregando várias sacolas, suba escada rolante e olhe vitrines.|Desenhe um prédio cheio de lojas e escada rolante.
+Estádio de futebol|2|Sente numa arquibancada, comemore um gol e faça a ola.|Desenhe um campo cercado de arquibancadas.
+Parque de diversões|2|Grite numa montanha-russa com os braços para cima e coma algodão-doce.|Desenhe uma roda-gigante e uma montanha-russa.
+Polo Norte|3|Trema de frio, ande escorregando no gelo e cumprimente um pinguim e um urso branco.|Desenhe gelo, um iglu e uma placa com uma bússola apontando para cima.
+Ilha deserta|2|Escreva SOS na areia e olhe o horizonte em cima de uma palmeira.|Desenhe uma ilhota com uma palmeira só e um náufrago.
+Caverna|2|Ande agachado com lanterna, bata a cabeça e espante morcegos.|Desenhe um buraco escuro numa rocha com morcegos e estalactites.
+Cemitério|3|Ande nas pontas dos pés, deixe uma flor e se assuste com um vulto.|Desenhe lápides com cruzes e uma lua.
+Farmácia|2|Entregue uma receita no balcão e receba um remédio com cara de doente.|Desenhe uma cruz verde e prateleiras de remédios.
+Padaria|2|Pegue senha, peça pãezinhos apontando e cheire o saco quentinho.|Desenhe um balcão com pães e um padeiro de touca.
+Lavanderia|3|Coloque roupas numa máquina redonda, sente e assista girando.|Desenhe uma fileira de máquinas redondas com roupas girando.
+Feira|2|Grite ofertas, pese frutas numa balança e pegue o troco.|Desenhe barracas com toldo listrado e frutas.
+Prisão|2|Segure grades com as mãos e risque os dias na parede.|Desenhe grades e riscos contando dias.
+Museu|2|Ande devagar olhando quadros, incline a cabeça e não encoste em nada.|Desenhe quadros na parede, uma estátua e uma corda separando.
+Ponto de ônibus|2|Espere, olhe o relógio, estique o pescoço e faça sinal para algo passar.|Desenhe uma placa e um banco coberto com fila de pessoas.
+Torre Eiffel|2|Faça um triângulo alto com os braços e fale com sotaque elegante comendo pão comprido.|Desenhe uma torre de treliça em forma de A bem alta.
+Espaço sideral|2|Flutue em câmera lenta, sem gravidade, olhando planetas.|Desenhe planetas, estrelas e um foguete.
+Fundo do mar|2|Nade prendendo a respiração e desvie de peixes e algas.|Desenhe areia, corais, peixes e bolhas.
+Elevador|2|Entre num espaço pequeno, aperte um botão e fique olhando para cima calado.|Desenhe uma caixa com portas abrindo e botões com números.
+Salão de beleza|2|Sente, coloque um secador de capacete na cabeça e leia uma revista.|Desenhe cadeiras, espelhos e secadores de capacete.
+Hotel|2|Toque a campainha num balcão, receba uma chave e o carregador leve as malas.|Desenhe um prédio com muitas janelas e um letreiro.`,
+comida:`Pizza|1
+Sorvete|1
+Pipoca|1
+Banana|1
+Melancia|1
+Ovo frito|1
+Hambúrguer|1
+Bolo de aniversário|1
+Cachorro-quente|1
+Macarrão|1
+Pão|1
+Chocolate|1
+Café|1
+Laranja|1
+Uva|1
+Abacaxi|1
+Coxinha|2|Faça um cone com as mãos, coma a ponta e mostre que está pelando.|Desenhe uma gota empanada com um pedacinho de frango no topo.
+Pastel de feira|2|Dobre uma massa ao meio, aperte as bordas com garfo, frite e beba algo junto.|Desenhe um retângulo dourado com bolhinhas e um copo de caldo de cana.
+Brigadeiro|2|Enrole bolinhas na palma, passe em granulado e coloque numa forminha.|Desenhe bolinhas cheias de granulado em forminhas.
+Feijoada|3|Sirva algo escuro de uma panela de barro, junte arroz, couve e laranja e depois deite cheio.|Desenhe um caldeirão de barro com feijão e pedaços de carne.
+Churros|2|Segure um bastão comprido, morda e lambuze o canto da boca de doce de leite.|Desenhe um palito estriado com açúcar e recheio escorrendo.
+Pão de queijo|2|Morda uma bolinha e estique um fio de queijo até longe.|Desenhe bolinhas douradas numa cesta.
+Açaí|2|Coma com colher de uma tigela roxa, cubra com granola e banana.|Desenhe uma tigela roxa com frutas e granola por cima.
+Sushi|2|Pegue com dois palitinhos, mergulhe num molho e coma inteiro.|Desenhe um rolinho com bolinha de arroz, alga e palitinhos.
+Espetinho|2|Gire algo num espeto em cima de uma brasa e coma puxando pelo palito.|Desenhe um palito com pedaços de carne enfileirados.
+Pamonha|3|Desembrulhe uma palha com cuidado, sopre e coma com colher; grite como num carro de som.|Desenhe uma trouxinha de palha de milho amarrada.
+Algodão-doce|2|Gire um palito juntando fiozinhos no ar e arranque pedaços fofos.|Desenhe uma nuvem rosa num palito.
+Pirulito|1
+Picolé|1
+Milho cozido|2|Segure algo com as duas pontas e roa de um lado para o outro como uma máquina de escrever.|Desenhe uma espiga com grãos e manteiga derretendo.
+Sopa|1
+Salada|1
+Panqueca|2|Jogue algo para o alto numa frigideira e pegue de volta.|Desenhe uma pilha de discos com mel escorrendo.
+Lasanha|2|Monte camadas uma em cima da outra num refratário e corte um quadrado.|Desenhe um retângulo em camadas com molho e queijo.
+Pudim|2|Vire uma forma de cabeça para baixo num prato e sacuda para ver tremer.|Desenhe um bolo de buraco no meio com calda escorrendo.
+Pimenta|2|Coma algo pequeno, engasgue, abane a boca e solte fogo.|Desenhe uma vagem vermelha com chamas saindo de uma boca.
+Limão|2|Morda algo e faça a careta mais azeda possível.|Desenhe uma fruta verde cortada e um rosto azedo.
+Cebola|2|Corte algo na tábua e comece a chorar sem parar.|Desenhe uma bolinha em camadas e uma pessoa chorando com faca.
+Coco|2|Bata com um facão, coloque um canudinho e beba na praia.|Desenhe uma bola peluda com canudinho embaixo de um coqueiro.
+Ovo de Páscoa|2|Desembrulhe algo grande com papel crocante e quebre ao meio.|Desenhe um ovo grande embrulhado com laço e um coelhinho.
+Pipoca de micro-ondas|3|Coloque um saquinho numa caixa, aperte botão, espere com os ouvidos atentos e faça pulinhos com os dedos.|Desenhe uma caixa com porta de vidro e um saco inchando.
+Tapioca|3|Espalhe algo em pó numa frigideira, espere grudar e dobre ao meio com recheio.|Desenhe uma meia-lua branca com recheio aparecendo.
+Brócolis|2|Faça cara de nojo como criança e esconda debaixo do prato.|Desenhe uma arvorezinha verde no prato.
+Torrada|2|Coloque pão numa máquina, espere, salte de susto quando pula e passe manteiga.|Desenhe uma torradeira com duas fatias saltando.
+Cuscuz|3|Coloque algo numa panela de dois andares, espere o vapor e desenforme um castelinho.|Desenhe uma cuscuzeira com vapor e um cilindro amarelo no prato.`,
+cena:`Festa surpresa|2|Apague a luz, todos se escondem, alguém entra e todos pulam gritando.|Desenhe uma porta abrindo, pessoas pulando com chapéu de festa e balões.
+Casamento|1
+Assalto a banco|2|Coloque meia na cabeça, aponte o dedo e encha um saco com dinheiro.|Desenhe um saco com cifrão e um ladrão mascarado.
+Invasão alienígena|2|Aponte para o céu com pânico, mostre uma nave descendo e corra de raios.|Desenhe um disco voador soltando um raio que puxa uma vaca.
+Viagem no tempo|3|Entre numa máquina, gire ponteiros de um relógio para trás e saia vestido de homem das cavernas.|Desenhe um relógio girando para trás com uma seta para um dinossauro.
+Naufrágio|3|Fique num barco inclinando, a água sobe e você boia agarrado numa tábua.|Desenhe um navio afundando de bico para cima e um bote salva-vidas.
+Caça ao tesouro|2|Siga um mapa, conte passos, cave e abra um baú brilhando.|Desenhe um mapa com X e um baú cheio de moedas.
+Primeiro encontro|3|Ajeite a roupa nervoso, entregue flores, sente-se, derrube o copo e fique vermelho.|Desenhe uma mesa com vela, duas pessoas com corações e uma bebida derramada.
+Briga de casal|3|Discuta com alguém imaginário, cruze os braços, vire de costas e bata a porta.|Desenhe duas pessoas com raios entre elas e uma porta batendo.
+Fim do mundo|3|Olhe para o céu desesperado, corra em círculos e abrace o chão quando tudo treme.|Desenhe a Terra rachando com meteoros caindo.
+Mundo dos dinossauros|2|Ande pesado de braços curtos e rugido sem som; depois corra de algo gigante.|Desenhe um vulcão, palmeiras e um dinossauro de pescoço longo.
+Show de rock|2|Toque guitarra imaginária de joelhos, balance a cabeça e se jogue na plateia.|Desenhe um palco com guitarra, caixas de som e mãos com chifrinhos.
+Velório|3|Fique com cara triste, assoe o nariz num lenço e coloque uma flor.|Desenhe um caixão com flores e pessoas de preto.
+Zumbis atacando a cidade|3|Corra e trave uma porta enquanto mãos tentam entrar pelas frestas.|Desenhe prédios e vários bonecos de braços esticados.
+Mudança de casa|2|Carregue caixas pesadas, embrulhe coisas e coloque num caminhão.|Desenhe um caminhão aberto com caixas e um sofá.
+Concurso de beleza|3|Desfile, receba uma faixa e uma coroa, chore de emoção e acene.|Desenhe um palco com uma pessoa de faixa e coroa.
+Fila do banco|3|Espere em pé, olhe o relógio, bufe, troque o peso dos pés e olhe a senha no painel.|Desenhe uma fila longa com pessoas entediadas e um painel de números.
+Engarrafamento|2|Segure o volante, buzine, bata na testa e olhe uma fila infinita.|Desenhe uma fila enorme de carros parados e buzinas.
+Luta de travesseiros|2|Bata com algo fofo em alguém, leve de volta e espalhe penas.|Desenhe dois bonecos com travesseiros e penas voando.
+Noite de terror no acampamento|3|Conte uma história com a lanterna no queixo e todos se assustam com um barulho.|Desenhe uma fogueira, barracas e um rosto iluminado de baixo.
+Parto|3|Respire curtinho, aperte a mão de alguém e depois embale um bebê chorando.|Desenhe uma maca, um médico e um bebê com a palavra nenê.
+Prova de vestibular|3|Escreva desesperado, olhe o relógio, apague, sue e entregue a prova.|Desenhe uma folha cheia de X e bolinhas com um relógio correndo.
+Abdução de vaca|3|Seja a vaca: coma capim tranquila, olhe para cima e comece a flutuar.|Desenhe um disco voador com um feixe de luz puxando uma vaca.
+Corrida de carros|2|Gire um volante de corrida, troque marcha e cruze uma bandeira quadriculada.|Desenhe uma pista e uma bandeira xadrez.
+Batalha medieval|3|Monte num cavalo imaginário, erga um escudo e lute com espada.|Desenhe cavaleiros com armaduras, espadas e um castelo ao fundo.
+Revolução dos robôs|3|Ande duro como robô, aponte para humanos e coloque uma coroa em si mesmo.|Desenhe robôs com olhos vermelhos e humanos correndo.
+Tempestade em alto-mar|3|Balance de um lado para o outro segurando um leme e se molhando com ondas.|Desenhe um barquinho numa onda gigante com raios.
+Paparazzi atrás do famoso|3|Corra disfarçado com óculos escuros enquanto alguém tira fotos com flash.|Desenhe uma celebridade de óculos e várias câmeras com flash.
+Reunião que podia ser um e-mail|3|Sente, boceje, olhe o relógio, apoie a cabeça na mão e escreva algo no celular por baixo da mesa.|Desenhe uma mesa com pessoas dormindo e um envelope de carta com ponto de interrogação.
+Ano-Novo na praia|2|Pule sete ondinhas contando, veja fogos e abrace todo mundo.|Desenhe praia à noite, fogos e pessoas de branco.
+Dia das bruxas|2|Bata em portas, estenda um saco pedindo doce e faça careta assustadora.|Desenhe abóboras com rosto, uma bruxa e crianças fantasiadas.
+Piquenique interrompido por formigas|3|Arrume uma toalha, coma e comece a coçar e espantar insetos por todo lado.|Desenhe uma toalha xadrez com cesta e uma fila de formigas levando comida.`,
+expr:`Chutar o balde|2|Faça um chute bem forte num balde imaginário e saia andando sem olhar para trás.|Desenhe um pé chutando um balde que voa longe.
+Pagar mico|3|Faça uma coisa vergonhosa, depois mostre um macaquinho e entregue dinheiro para ele.|Desenhe uma nota de dinheiro sendo entregue a um macaco.
+Cair a ficha|3|Fique confuso, de repente arregale os olhos e mostre algo caindo de cima e entrando na cabeça.|Desenhe uma moedinha caindo num telefone antigo e uma lâmpada acesa.
+Engolir sapo|3|Faça cara de raiva contida e engula algo grande e pulante com esforço.|Desenhe uma boca engolindo um sapo e um rosto vermelho segurando a raiva.
+Enfiar o pé na jaca|3|Ande e afunde o pé em algo mole e grudento, depois faça cara de festa exagerada.|Desenhe uma fruta grande espinhenta com um pé enfiado nela.
+Dar com a língua nos dentes|3|Cochiche um segredo, depois bata nos dentes com o dedo e tape a boca arrependido.|Desenhe uma língua e dentes e um balão com segredo vazando.
+Chorar o leite derramado|3|Derrube um copo, olhe para o chão e chore exageradamente por muito tempo.|Desenhe um copo de leite caído e uma pessoa chorando rios.
+Pisar em ovos|2|Ande nas pontas dos pés com muito cuidado sobre algo frágil.|Desenhe um pé na ponta tentando passar por ovos no chão.
+Ter um parafuso a menos|3|Aponte para a cabeça, gire o dedo e mostre algo pequeno caindo dela.|Desenhe uma cabeça com uma chave de fenda e um parafuso caindo.
+Matar dois coelhos com uma cajadada só|3|Mostre o número dois, faça orelhas de coelho e dê uma única pancada com um bastão.|Desenhe um bastão e dois coelhos com estrelinhas na cabeça.
+Quem não tem cão caça com gato|3|Procure um cachorro sem achar, pegue um gato no colo e saia caçando com ele.|Desenhe um cachorro riscado e um gato com chapéu de caçador.
+Cabeça nas nuvens|2|Ande olhando para cima, distraído, com as mãos fazendo nuvens em volta da cabeça.|Desenhe uma pessoa com a cabeça dentro de uma nuvem.
+Mão de vaca|3|Faça chifres na cabeça e esconda a carteira, segurando-a bem apertada.|Desenhe uma mão com manchas de vaca agarrando uma moeda.
+Dor de cotovelo|3|Segure o cotovelo com dor e olhe triste para um casal se beijando.|Desenhe um cotovelo com curativo e um coração partido.
+Fazer vista grossa|3|Veja algo errado acontecendo, coloque óculos enormes e finja não ver.|Desenhe um olho enorme de óculos virado de lado com um ladrão passando.
+Lavar a roupa suja|3|Esfregue roupas num tanque enquanto discute com alguém do lado.|Desenhe um tanque com roupas sujas e duas pessoas discutindo.
+Pendurar as chuteiras|3|Tire um par de chuteiras, dê um beijo e pendure num prego na parede.|Desenhe chuteiras penduradas num prego.
+Tirar o cavalinho da chuva|3|Puxe um cavalinho pela rédea para debaixo de um telhado e faça "não" com o dedo.|Desenhe um cavalo debaixo de chuva e uma seta para um telhado.
+Acordar com o pé esquerdo|3|Acorde, coloque o pé esquerdo no chão e logo tropece, bata a cabeça e derrame café.|Desenhe uma cama com um pé esquerdo no chão e raios de mau humor.
+Nem que a vaca tussa|3|Faça "não" com a cabeça e com o dedo, depois imite uma vaca tossindo.|Desenhe uma vaca tossindo e um X grande.
+Comprar gato por lebre|3|Pague por algo com orelhas compridas e, ao abrir, encontre um gato.|Desenhe uma caixa com etiqueta de coelho e um gato saindo dela.
+Arregaçar as mangas|2|Puxe as mangas da camisa para cima com determinação e comece a trabalhar.|Desenhe braços com mangas enroladas e uma pá.
+Falar pelos cotovelos|3|Fale sem parar mexendo a boca e apontando para os cotovelos.|Desenhe cotovelos com bocas e balões de fala.
+Ficar a ver navios|3|Corra até um cais, mas o barco já partiu; fique parado acenando com cara de bobo.|Desenhe uma pessoa num cais olhando um navio longe.
+Cara de pau|3|Bata na própria bochecha como se fosse madeira e faça uma pose de quem não tem vergonha.|Desenhe um rosto com textura de madeira e sorriso convencido.
+Dar uma mãozinha|2|Ajude alguém a levantar, mostrando uma mão pequenininha.|Desenhe uma mão pequena empurrando um carro.
+Colocar a mão no fogo|3|Encoste a mão numa fogueira com cara de confiança, jurando com a outra mão.|Desenhe uma mão sobre uma chama e uma pessoa jurando.
+Bater as botas|3|Bata uma bota na outra, depois caia de costas duro com a língua de fora.|Desenhe um par de botas e uma cruzinha.
+Quebrar o galho|2|Pegue um galho e quebre no joelho, depois faça sinal de positivo resolvendo um problema.|Desenhe um galho quebrado e uma pessoa com joinha.
+Fazer tempestade em copo d'água|3|Olhe para um copo, aponte para dentro e encene raios, vento e desespero exagerado.|Desenhe um copo com nuvem de tempestade e raios dentro.
+Ficar com a pulga atrás da orelha|3|Coce atrás da orelha desconfiado, olhando de canto para alguém.|Desenhe uma orelha com uma pulga atrás e um ponto de interrogação.
+Tapar o sol com a peneira|3|Levante uma peneira contra o céu tentando fazer sombra e fique ainda no sol.|Desenhe um sol forte e uma peneira com raios passando pelos furos.
+Andar nas nuvens|2|Ande pisando macio e flutuando, apaixonado e sorrindo.|Desenhe uma pessoa caminhando sobre nuvens com corações.
+Pão-duro|3|Bata num pão como se fosse pedra e depois guarde as moedas com muito ciúme.|Desenhe um pão com um martelo e um porquinho cofre trancado.
+Custar os olhos da cara|3|Leia um preço, arregale os olhos e finja tirar os olhos e entregar como pagamento.|Desenhe uma etiqueta de preço e olhos numa bandeja.
+Abrir o jogo|3|Abra cartas de baralho na mesa, mostre todas e fale com o coração.|Desenhe cartas abertas sobre a mesa e um balão de fala sincero.
+Ser um zero à esquerda|3|Desenhe um zero no ar e empurre-o para a esquerda; faça cara de inútil.|Desenhe 0 e 1 com uma seta mostrando o zero à esquerda.
+Saco sem fundo|3|Coloque coisas num saco sem parar e elas caem embaixo.|Desenhe um saco com o fundo aberto e coisas caindo.
+Água mole em pedra dura tanto bate até que fura|3|Pingue algo numa pedra muitas vezes, olhe o relógio passar e mostre um buraco.|Desenhe uma gota caindo numa pedra com um buraco.
+De grão em grão a galinha enche o papo|3|Seja uma galinha bicando grãos um por um até a barriga inchar.|Desenhe uma galinha bicando com a papada enorme.
+Casa de ferreiro, espeto de pau|3|Martele uma bigorna, depois espete uma carne com um palito de madeira.|Desenhe uma casa com bigorna e um espeto de madeira.
+Mais perdido que cego em tiroteio|3|Olhe para todos os lados de olhos fechados enquanto se abaixa de barulhos.|Desenhe um bonequinho de óculos escuros e bengala no meio de explosões.
+Rir à toa|2|Ria muito sem nenhum motivo, sozinho.|Desenhe uma pessoa rindo sozinha num banco.
+Vender o almoço para comprar a janta|3|Entregue um prato de comida em troca de dinheiro e use o dinheiro para comprar outro prato.|Desenhe um sol com prato, uma seta, dinheiro, seta e uma lua com prato.
+Fazer das tripas coração|3|Mostre a barriga, depois faça um coração com as mãos e se esforce muito.|Desenhe uma barriga com uma seta para um coração e uma pessoa suando.
+Segurar vela|3|Fique parado segurando uma vela entre um casal apaixonado, com cara de tédio.|Desenhe um casal de mãos dadas e alguém no meio segurando vela.`,
+lazer:`Futebol|1
+Vôlei|1
+Basquete|1
+Natação|1
+Boxe|1
+Tênis|1
+Ciclismo|1
+Xadrez|2|Mova peças imaginárias num tabuleiro, coce o queixo pensando e anuncie o fim com gesto vitorioso.|Desenhe um tabuleiro quadriculado com um cavalo e um rei.
+Surfe|2|Deite, reme com os braços, levante e equilibre-se com os braços abertos.|Desenhe uma prancha numa onda.
+Golfe|2|Posicione-se, balance um taco com cuidado e olhe a bolinha cair num buraco.|Desenhe um taco, bolinha e um buraco com bandeirinha.
+Karatê|2|Dê um grito sem som, quebre uma tábua com a mão e faça reverência.|Desenhe um quimono com faixa preta quebrando tábuas.
+Esconde-esconde|2|Tape os olhos contando nos dedos, depois procure atrás dos móveis.|Desenhe alguém contando na parede e pés aparecendo atrás de uma árvore.
+Amarelinha|2|Jogue uma pedrinha e pule num pé só pelos quadrados.|Desenhe quadrados numerados no chão com um céu no topo.
+Pula-pula|2|Pule alto várias vezes, cada vez mais, como numa cama elástica.|Desenhe uma cama elástica com rede e crianças pulando.
+Karaokê|2|Segure um microfone, leia uma tela e cante desafinado de olhos fechados.|Desenhe uma tela com letras e alguém cantando com notas tortas.
+Boliche|2|Balance uma bola pesada para trás, solte e comemore derrubando tudo.|Desenhe uma bola rolando para pinos.
+Pingue-pongue|2|Bata numa bolinha rapidamente com uma raquete pequena de um lado para o outro.|Desenhe uma mesa com rede e duas raquetes.
+Arco e flecha|2|Puxe uma corda até o rosto, mire com um olho e solte.|Desenhe um arco, uma flecha e um alvo.
+Pescaria|1
+Acampar|2|Monte uma barraca, acenda uma fogueira e asse marshmallow num graveto.|Desenhe uma barraca triangular, fogueira e árvores.
+Sinuca|2|Passe giz num taco, incline-se na mesa e mire numa bola.|Desenhe uma mesa verde com caçapas, bolas e taco.
+Videogame|1
+Quebra-cabeça|2|Procure peças numa mesa, encaixe uma e comemore.|Desenhe peças encaixando com uma faltando.
+Cabo de guerra|2|Puxe uma corda com força para trás, escorregue e caia.|Desenhe dois grupos puxando uma corda com um lenço no meio.
+Paraquedismo|2|Salte de um avião com braços abertos em queda livre e puxe a cordinha.|Desenhe um avião e bonequinhos de braços abertos caindo.
+Ioga|2|Faça uma pose de árvore num pé só com as mãos juntas acima da cabeça.|Desenhe um tapetinho com alguém em pose esticada.
+Patinete|2|Coloque um pé numa base e empurre o chão com o outro, segurando um guidão.|Desenhe uma tábua com duas rodinhas e um guidão alto.
+Corrida de saco|3|Fique dentro de algo até a cintura e saia pulando com os pés juntos.|Desenhe pessoas dentro de sacos pulando para uma linha de chegada.
+Dança das cadeiras|3|Ande em volta de cadeiras, a música para, e corra para sentar antes dos outros.|Desenhe cadeiras em círculo e pessoas em volta com notas musicais.
+Batata quente|3|Passe algo de mão em mão rapidamente como se queimasse, até alguém ficar com ele.|Desenhe uma batata com fumacinha passando entre mãos em roda.
+Mergulho com cilindro|3|Coloque uma máscara, morda um bocal, respire fazendo bolhas e nade devagar.|Desenhe um mergulhador com tanque nas costas e bolhas.
+Bungee jump|3|Prenda algo no tornozelo, pule de uma ponte e volte quicando para cima.|Desenhe uma ponte e um bonequinho pendurado de cabeça para baixo numa corda elástica.
+Escalada|2|Alcance pedras na parede, prenda corda e não olhe para baixo.|Desenhe uma parede com pedrinhas coloridas e alguém pendurado.
+Balé|2|Fique na ponta dos pés com os braços em círculo e gire.|Desenhe uma bailarina de saia redonda na ponta dos pés.
+Capoeira|3|Ginga de um lado para o outro e dê uma meia-lua com a perna enquanto alguém toca um arco.|Desenhe duas pessoas numa roda e um berimbau.
+Futebol de botão|3|Arrume peças redondas na mesa e dê petelecos numa bolinha.|Desenhe uma mesa-campo com peças redondinhas.
+Pipa no céu com linha cortante|3|Solte linha, puxe, dê um tranco e comemore cortando a pipa do vizinho.|Desenhe duas pipas com linhas cruzadas e uma caindo.`
+};
+
+const DIFN=['','Fácil','Médio','Difícil'];
+const ALL=[];
+for(const k in RAW) RAW[k].trim().split('\n').forEach(l=>{const [w,d,hm,hd]=l.split('|');ALL.push({id:k+':'+w,c:k,w,d:+d||1,hm,hd})});
+
+const ls={get(k,f){try{const v=localStorage.getItem('sp_'+k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem('sp_'+k,JSON.stringify(v))}catch(e){}}};
+const S=Object.assign({mode:'ambos',dif:'mix',time:60,cats:Object.keys(CATS),score:[0,0],names:['Time Azul','Time Vermelho'],team:0,used:[],play:'times',players:[{n:'Jogador 1',s:0},{n:'Jogador 2',s:0},{n:'Jogador 3',s:0}],turn:0,order:'seq',bag:[]},ls.get('state',{}));
+const save=()=>ls.set('state',S);
+let cur=null,mode='mimica',hintsShown=0,tick=null,left=0,ac=null;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function pool(){return ALL.filter(x=>S.cats.includes(x.c)&&(S.dif==='mix'||x.d==+S.dif))}
+function remaining(){const u=new Set(S.used);return pool().filter(x=>!u.has(x.id))}
+
+function draw(){
+  let r=remaining();
+  if(!r.length){const ids=new Set(pool().map(x=>x.id));S.used=S.used.filter(i=>!ids.has(i));r=pool();}
+  cur=r[Math.floor(Math.random()*r.length)];
+  S.used.push(cur.id);
+  mode=S.mode==='ambos'?(Math.random()<.5?'mimica':'desenho'):S.mode;
+  hintsShown=0;save();
+}
+
+function hintsFor(c){
+  const H=[];const cat=CATS[c.c];const m=mode==='mimica';
+  H.push({t:'Estratégia',x:m?cat.m:cat.d});
+  const n=c.w.split(/\s+/).filter(p=>p.length>0);
+  if(n.length>1) H.push({t:'Divida em partes',x:`São ${n.length} palavras. ${m?'Mostre o número nos dedos, depois bata no antebraço quantas vezes indicar qual palavra vai fazer':'Desenhe ' + n.length + ' tracinhos embaixo e vá desenhando uma palavra por vez em cima de cada um'}. Comece pela palavra mais fácil.`});
+  else H.push({t:'Comece pela pista mais fácil',x:m?`Faça o sinal de "parece com" (mão balançando) e imite algo que soe parecido, ou mostre ${c.w.length>6?'que a palavra é comprida abrindo os braços':'que a palavra é curtinha com os dedos'}.`:`Desenhe primeiro onde se encontra ${c.c==='acao'?'essa ação':'isso'} e circule o ponto principal com uma seta.`});
+  const s=m?(c.hm||c.hd):(c.hd||c.hm);
+  if(s) H.push({t:m?'Ideia de mímica':'Ideia de desenho',x:s});
+  return H;
+}
+
+let tk=null;
+function stopTimer(){clearInterval(tick);clearTimeout(tk);tick=null;tk=null}
+let endAt=0;
+function ticker(n,delay){tk=setTimeout(()=>{if(!tick)return;const rem=Math.max(0,(endAt-Date.now())/1000),frac=rem/S.time;if(rem<=0)return;
+  const tense=rem<=10;SFX.tick(n%2===0,tense);if(tense&&n%4===0)SFX.heart();
+  const iv=frac>.5?1000:rem>10?Math.max(500,1000*frac*2):rem>5?300:160;ticker(n+1,iv)},delay)}
+// ===== Sons (sintetizados, originais) =====
+let master=null,nbuf=null;
+function A(){if(S.muted)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createDynamicsCompressor();const g=ac.createGain();g.gain.value=.9;master.connect(g);g.connect(ac.destination);
+  nbuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function tone(f,t,dur,o={}){const a=A();if(!a)return;t=a.currentTime+(t||0);
+  const osc=a.createOscillator(),g=a.createGain();osc.type=o.type||'sine';osc.frequency.setValueAtTime(f,t);
+  if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+dur);
+  if(o.vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=o.vib;lg.gain.value=f*.025;l.connect(lg);lg.connect(osc.frequency);l.start(t);l.stop(t+dur+.05)}
+  let node=osc;if(o.lp){const fl=a.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.lpTo)fl.frequency.exponentialRampToValueAtTime(o.lpTo,t+dur);osc.connect(fl);node=fl}
+  const v=o.v||.2,at=o.at||.005;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.setValueAtTime(v,t+Math.max(at,dur*(o.hold||0)));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  node.connect(g);g.connect(master);osc.start(t);osc.stop(t+dur+.05)}
+function noise(t,dur,o={}){const a=A();if(!a)return;t=a.currentTime+(t||0);const n=a.createBufferSource();n.buffer=nbuf;
+  const fl=a.createBiquadFilter();fl.type=o.ft||'bandpass';fl.frequency.setValueAtTime(o.f||2000,t);if(o.to)fl.frequency.exponentialRampToValueAtTime(o.to,t+dur);fl.Q.value=o.q||1;
+  const g=a.createGain(),v=o.v||.2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.at||.005));g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  n.connect(fl);fl.connect(g);g.connect(master);n.start(t,Math.random());n.stop(t+dur+.05)}
+const N=m=>440*2**((m-69)/12);
+const SFX={
+  click(){tone(720,0,.05,{type:'triangle',v:.12})},
+  whoosh(){noise(0,.35,{f:400,to:4000,q:2,v:.25,at:.12})},
+  roll(len=.9){for(let i=0,t=0;t<len;i++,t+=.045)noise(t,.06,{f:1800,q:.8,v:.05+.25*(t/len)});},
+  reveal(){SFX.roll(.8);noise(.85,1.2,{ft:'highpass',f:6000,v:.25});[72,76,79,84].forEach((m,i)=>tone(N(m),.85+i*.04,.9,{type:'triangle',v:.12}));tone(N(48),.85,.5,{type:'sine',v:.35,to:N(36)})},
+  start(){[60,64,67].forEach((m,i)=>tone(N(m),i*.11,.14,{type:'sawtooth',lp:2400,v:.13}));
+    [60,64,67,72].forEach(m=>tone(N(m),.36,.75,{type:'sawtooth',lp:3000,lpTo:900,v:.09,vib:5.5,hold:.4}));noise(.36,.6,{ft:'highpass',f:5000,v:.18});tone(90,.36,.35,{to:45,v:.4})},
+  hint(){[84,88,91,96,100].forEach((m,i)=>{tone(N(m),i*.06,.5,{v:.09});tone(N(m),i*.06+.18,.4,{v:.035})})},
+  tick(hi,tense){tone(hi?1500:1100,0,.035,{type:'square',lp:4000,v:tense?.1:.07})},
+  heart(){tone(70,0,.14,{to:40,v:.55});tone(62,.16,.12,{to:38,v:.4})},
+  tension(sec){tone(N(45+ (10-sec)),0,.9,{type:'sawtooth',lp:500,v:.05,at:.3})},
+  buzzer(){tone(98,0,1.1,{type:'square',lp:1600,v:.22,hold:.8});tone(104,0,1.1,{type:'sawtooth',lp:1600,v:.16,hold:.8});noise(0,.25,{ft:'lowpass',f:500,v:.3})},
+  correct(){const mel=[67,72,76,79];mel.forEach((m,i)=>tone(N(m),i*.09,.16,{type:'square',lp:3500,v:.1}));
+    [72,76,79,84].forEach(m=>{tone(N(m),.38,1.3,{type:'sawtooth',lp:3800,lpTo:1200,v:.07,vib:6,hold:.5});});
+    tone(N(96),.38,.9,{type:'triangle',v:.08});noise(.38,.8,{ft:'highpass',f:7000,v:.2});
+    for(let i=0;i<70;i++)noise(.4+Math.random()*1.6,.03,{f:1500+Math.random()*2500,q:2,v:.06+Math.random()*.08});
+    [88,91,96].forEach((m,i)=>tone(N(m),1.1+i*.08,.3,{v:.05}))},
+  wrong(){[67,66,65].forEach((m,i)=>tone(N(m-12),i*.32,.3,{type:'sawtooth',lp:900,lpTo:400,v:.12,at:.04}));tone(N(52),.96,1,{type:'sawtooth',lp:900,lpTo:250,v:.13,vib:7,at:.04,hold:.5})},
+  coin(){tone(N(83),0,.08,{type:'square',lp:5000,v:.08});tone(N(88),.08,.35,{type:'square',lp:5000,v:.08})},
+  turn(){SFX.whoosh();[64,67].forEach((m,i)=>tone(N(m),.15+i*.1,.2,{type:'triangle',v:.12}))}
+};
+const beep=()=>{};
+
+function renderScore(){
+  $('sA').textContent=S.score[0];$('sB').textContent=S.score[1];
+  $('tA').querySelector('span').textContent=S.names[0];$('tB').querySelector('span').textContent=S.names[1];
+  $('tA').classList.toggle('on',S.team===0);$('tB').classList.toggle('on',S.team===1);
+  const solo=S.play==='solo';$('teams').style.display=solo?'none':'';$('solo').style.display=solo?'':'none';
+  if(solo){S.turn%=S.players.length;$('solo').innerHTML=S.players.map((p,i)=>`<div class="pl ${i===S.turn&&!hid?'on':''}"><span>${esc(p.n)}</span><strong>${p.s}</strong></div>`).join('')}
+  document.querySelectorAll('.tm').forEach(b=>b.style.display=solo?'none':'');$('plBox').style.display=solo?'':'none';
+  const r=remaining().length,p=pool().length;
+  $('left').textContent=`${r} de ${p} desafios ainda não saíram`;
+}
+
+let hid=false;
+function teamName(){if(hid&&S.play==='solo')return '?';return S.play==='solo'?esc(S.players[S.turn%S.players.length].n):esc(S.names[S.team])}
+function nextTurn(){if(S.play!=='solo'){S.team^=1;return}
+  const n=S.players.length;if(S.order!=='rand'){S.turn=(S.turn+1)%n;return}
+  S.bag=(S.bag||[]).filter(i=>i<n&&i!==S.turn);
+  if(!S.bag.length)S.bag=[...Array(n).keys()].filter(i=>i!==S.turn);
+  const k=Math.floor(Math.random()*S.bag.length);S.turn=S.bag.splice(k,1)[0];if(S.players.length>2)hid=true;}
+function spin(){
+  const w=$('view').querySelector('.word'),tg=$('view').querySelector('.tag'),go=$('go'),fin=S.players[S.turn].n;if(!w)return;
+  go.disabled=true;go.style.opacity=.4;tg.textContent='Sorteando quem faz...';$('view').querySelector('.hand').textContent='🎲';
+  let t=0,d=50,i=0;const step=()=>{if(!$('go')||$('go')!==go)return;
+    if(t>1500){hid=false;renderScore();w.textContent=fin+', é você!';tg.textContent='Vez de '+fin;$('view').querySelector('.hand').textContent='👉';go.disabled=false;go.style.opacity=1;SFX.coin();return}
+    w.textContent=S.players[i++%S.players.length].n;SFX.tick(i%2===0,false);t+=d;d*=1.18;setTimeout(step,d)};
+  w.style.fontSize='34px';step()}
+const solo=()=>S.play==='solo';const col=()=>solo()?'blue':(S.team?'red':'blue');
+
+function vReady(sp){
+  stopTimer();renderScore();
+  $('view').innerHTML=`<div class="hand">🤫</div>
+  <p class="tag">Vez ${solo()?"de":"do"} ${teamName()}</p>
+  <div class="word" style="font-size:30px">${solo()?'Passe o celular para '+teamName():'Passe o celular para quem vai fazer'}</div>
+  <p class="mut">Só essa pessoa olha a tela. ${solo()?'Todo mundo':'O resto do time'} fica de olho nela, não no celular.</p>
+  <button class="big ${col()}" id="go">Ver meu desafio</button>
+  <div class="row"><button class="dark" id="swap">${solo()?"Pular a vez":"Trocar time"}</button><button class="dark" id="cfg2">Ajustes</button></div>`;
+  $('go').onclick=()=>{SFX.reveal();draw();vCard()};
+  $('swap').onclick=()=>{SFX.turn();nextTurn();save();vReady(true)};
+  $('cfg2').onclick=openCfg;
+  const rnd=solo()&&S.order==='rand'&&S.players.length>2;
+  if(hid&&!rnd){hid=false;vReady();}
+  else if(rnd&&(hid||sp))spin();
+}
+
+const pts=()=>Math.max(1,3-hintsShown);
+const ptsTag=()=>`<span class="tag pts" id="pts">Vale ${pts()} ponto${pts()>1?'s':''}</span>`;
+function modeTag(){return mode==='mimica'?'Mímica':'Desenho'}
+
+function vCard(){
+  renderScore();
+  $('view').innerHTML=`<div><span class="tag">${modeTag()}</span><span class="tag">${esc(CATS[cur.c].n)}</span><span class="tag">${DIFN[cur.d]}</span>${ptsTag()}</div>
+  <div class="word">${esc(cur.w)}</div>
+  <p class="mut">${mode==='mimica'?'Sem falar, sem som e sem apontar letras.':'Sem letras, números ou palavras no desenho.'}</p>
+  <button class="big ${col()}" id="start">Começar · ${S.time}s</button>
+  <div class="row"><button class="dark" id="skip">Trocar desafio</button><button class="dark" id="hint">Pedir dica</button></div>
+  <div class="hints" id="hints"></div>`;
+  bindPlay();
+  $('start').onclick=startRound;
+  $('skip').onclick=()=>{SFX.whoosh();draw();vCard()};
+}
+
+function bindPlay(){
+  const hb=$('hint');if(!hb)return;
+  const H=hintsFor(cur);
+  const paint=()=>{
+    $('hints').innerHTML=H.slice(0,hintsShown).map((h,i)=>`<div class="hint ${i===H.length-1&&cur.hm?'d':''}"><b>Dica ${i+1} de ${H.length} · ${esc(h.t)}</b>${esc(h.x)}</div>`).join('');
+    hb.textContent=hintsShown>=H.length?'Sem mais dicas':(hintsShown?'Mais uma dica':'Pedir dica')+(pts()>1?' (−1 ponto)':'');
+    hb.disabled=hintsShown>=H.length;const pe=$('pts');if(pe)pe.textContent=`Vale ${pts()} ponto${pts()>1?'s':''}`;hb.style.opacity=hb.disabled?.5:1;
+  };
+  hb.onclick=()=>{if(hintsShown<H.length){hintsShown++;SFX.hint();paint()}};
+  paint();
+}
+
+function startRound(){
+  SFX.start();
+  left=S.time;endAt=Date.now()+S.time*1000;
+  $('view').innerHTML=`<div><span class="tag">${modeTag()}</span><span class="tag">${esc(CATS[cur.c].n)}</span>${ptsTag()}</div>
+  <div class="word" style="font-size:clamp(26px,7vw,36px)">${esc(cur.w)}</div>
+  <div class="timer" id="t">${left}</div>
+  <div class="bar"><div id="b" style="width:100%;background:var(--${col()})"></div></div>
+  <div class="row"><button class="blue" id="ok" style="background:#18a957">Acertaram!</button><button class="red" id="pass">Passar</button></div>
+  <div class="row"><button class="dark" id="hint">Pedir dica</button><button class="dark" id="hide">Esconder</button></div>
+  <div class="hints" id="hints"></div>`;
+  bindPlay();
+  const w=$('view').querySelector('.word');
+  const setHide=h=>{w.style.filter=h?'blur(14px)':'';$('hints').style.filter=w.style.filter;$('hide').textContent=h?'Mostrar palavra':'Esconder'};
+  $('hide').onclick=()=>setHide(!w.style.filter);
+  setHide(true);
+  $('ok').onclick=()=>end(true);
+  $('pass').onclick=()=>{SFX.wrong();end(false)};
+  let shown=left;
+  tick=setInterval(()=>{const t=$('t');if(!t){stopTimer();return}
+    left=Math.max(0,Math.ceil((endAt-Date.now())/1000));if(left===shown)return;shown=left;
+    t.textContent=left;$('b').style.width=(left/S.time*100)+'%';
+    t.classList.toggle('low',left<=10);
+    if(left<=10&&left>0)SFX.tension(left);
+    if(left<=0){SFX.buzzer();try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}end(false,true)}
+  },100);
+  ticker(0,700);
+}
+
+function end(hit,timeout){
+  stopTimer();
+  if(solo()){if(hit)SFX.coin();return endSolo(hit,timeout)}
+  const P=pts();if(hit){S.score[S.team]+=P;SFX.correct()}
+  const was=S.team;S.team^=1;save();renderScore();
+  $('view').innerHTML=`<div class="hand">${hit?'🎉':timeout?'⏰':'😅'}</div>
+  <div class="word" style="font-size:32px">${hit?'+'+P+' pro '+esc(S.names[was])+'!':timeout?'Acabou o tempo!':'Passou essa!'}</div>
+  <p class="mut">Era: <b style="color:var(--ink)">${esc(cur.w)}</b></p>
+  ${!hit?`<button class="dark" id="steal" style="padding:0 16px;margin-top:6px">O outro time acertou (+1 pro ${esc(S.names[S.team])})</button>`:''}
+  <button class="big ${S.team?'red':'blue'}" id="next">Próxima vez: ${esc(S.names[S.team])}</button>`;
+  const st=$('steal');if(st)st.onclick=()=>{SFX.coin();S.score[S.team]++;save();renderScore();st.disabled=true;st.textContent='Ponto contado!';st.style.opacity=.6};
+  $('next').onclick=()=>{SFX.turn();vReady(true)};
+}
+
+function endSolo(hit,timeout){
+  const me=S.turn%S.players.length;
+  const P=pts();const fin=(g)=>{if(g!=null){S.players[g].s+=P;S.players[me].s+=P;SFX.correct()}
+    nextTurn();save();renderScore();
+    $('view').innerHTML=`<div class="hand">${g!=null?'🎉':timeout?'⏰':'😅'}</div>
+    <div class="word" style="font-size:32px">${g!=null?'+'+P+' pra '+esc(S.players[g].n)+' e '+esc(S.players[me].n)+'!':timeout?'Acabou o tempo!':'Passou essa!'}</div>
+    <p class="mut">Era: <b style="color:var(--ink)">${esc(cur.w)}</b></p>
+    <button class="big blue" id="next">Próxima vez: ${teamName()}</button>`;
+    $('next').onclick=()=>{SFX.turn();vReady(true)};
+    if(hid)$('next').textContent='Sortear quem faz a próxima'};
+  if(!hit&&!timeout)return fin(null);
+  $('view').innerHTML=`<div class="word" style="font-size:30px">${hit?'Quem acertou?':'Acabou o tempo! Alguém acertou no último segundo?'}</div>
+  <p class="mut">Era: <b style="color:var(--ink)">${esc(cur.w)}</b>. Quem acertou e ${esc(S.players[me].n)} ganham ${P} ponto${P>1?'s':''} cada.</p>
+  <div class="who">${S.players.map((p,i)=>i===me?'':`<button data-i="${i}">${esc(p.n)}</button>`).join('')}</div>
+  <button class="big dark" id="none">Ninguém acertou</button>`;
+  $('view').querySelector('.who').onclick=e=>{const b=e.target.closest('button');if(b)fin(+b.dataset.i)};
+  $('none').onclick=()=>{SFX.wrong();fin(null)};
+}
+
+// Ajustes
+function opts(el,list,key,multi){
+  const box=$(el);
+  const paint=()=>{box.innerHTML=list.map(([v,t])=>`<button data-v="${v}" aria-pressed="${multi?S[key].includes(v):String(S[key])===String(v)}">${t}</button>`).join('')};
+  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
+    if(multi){const a=S[key];if(a.includes(v)){if(a.length>1)a.splice(a.indexOf(v),1)}else a.push(v)}
+    else S[key]=key==='time'?+v:v;
+    save();paint();renderScore()};
+  paint();
+}
+function plList(){
+  $('plList').innerHTML=S.players.map((p,i)=>`<div class="prow"><input data-i="${i}" maxlength="16" aria-label="Nome do jogador ${i+1}" value="${esc(p.n)}"><button data-x="${i}" aria-label="Remover ${esc(p.n)}">Remover</button></div>`).join('');
+}
+$('plList').oninput=e=>{const i=e.target.dataset.i;if(i!=null){S.players[i].n=e.target.value.trim()||('Jogador '+(+i+1));save();renderScore()}};
+$('plList').onclick=e=>{const x=e.target.dataset.x;if(x!=null&&S.players.length>2){S.players.splice(+x,1);S.bag=[];if(S.turn>=S.players.length)S.turn=0;save();plList();renderScore()}};
+$('addPl').onclick=()=>{S.players.push({n:'Jogador '+(S.players.length+1),s:0});S.bag=[];save();plList();renderScore();const ins=$('plList').querySelectorAll('input');ins[ins.length-1].select()};
+plList();
+opts('oOrder',[['seq','Em sequência'],['rand','Sorteio aleatório']],'order');
+opts('oPlay',[['times','Dois times'],['solo','Jogadores individuais']],'play');
+opts('oMode',[['mimica','Só mímica'],['desenho','Só desenho'],['ambos','Sorteia mímica ou desenho']],'mode');
+opts('oDif',[['mix','Misturado'],['1','Fácil'],['2','Médio'],['3','Difícil']],'dif');
+opts('oTime',[[30,'30s'],[45,'45s'],[60,'60s'],[90,'90s'],[120,'2 min']],'time');
+opts('oCat',Object.entries(CATS).map(([k,c])=>[k,c.n+' ('+ALL.filter(x=>x.c===k).length+')']),'cats',true);
+
+function openCfg(){$('over').classList.add('on');$('closeCfg').focus()}
+function closeCfg(){$('restartBox').style.display='none';if($('go'))vReady();$('over').classList.remove('on');$('renameBox').style.display='none';if(!tick&&!$('go'))0;renderScore()}
+$('cfgBtn').onclick=openCfg;$('closeCfg').onclick=closeCfg;
+$('over').onclick=e=>{if(e.target.id==='over')closeCfg()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCfg()});
+$('restart').onclick=()=>{$('restartBox').style.display='block';$('restartNo').focus()};
+$('restartNo').onclick=()=>{$('restartBox').style.display='none'};
+$('restartYes').onclick=()=>{stopTimer();S.score=[0,0];S.players.forEach(p=>p.s=0);S.used=[];S.turn=0;S.team=0;S.bag=[];const rr=solo()&&S.order==='rand';if(rr){S.turn=-1;nextTurn()}save();$('restartBox').style.display='none';closeCfg();vReady(rr);SFX.start()};
+$('zeroScore').onclick=()=>{S.score=[0,0];S.players.forEach(p=>p.s=0);save();renderScore();$('zeroScore').textContent='Placar zerado';setTimeout(()=>$('zeroScore').textContent='Zerar placar',1500)};
+let renaming=0;
+const ren=i=>{renaming=i;$('renameBox').style.display='flex';$('renameIn').value=S.names[i];$('renameIn').focus()};
+$('renameA').onclick=()=>ren(0);$('renameB').onclick=()=>ren(1);
+$('tA').onclick=()=>{openCfg();ren(0)};$('tB').onclick=()=>{openCfg();ren(1)};
+$('renameOk').onclick=()=>{const v=$('renameIn').value.trim();if(v)S.names[renaming]=v;save();renderScore();$('renameBox').style.display='none';if($('go'))vReady()};
+$('resetDeck').onclick=()=>{S.used=[];save();renderScore();$('resetDeck').textContent='Baralho completo de novo!';setTimeout(()=>$('resetDeck').textContent='Reembaralhar tudo',1600)};
+
+const mb=$('mute');const pm=()=>mb.textContent=S.muted?'Som: mudo':'Som: ligado';pm();
+mb.onclick=()=>{S.muted=!S.muted;save();pm();if(!S.muted)SFX.coin()};
+document.addEventListener('click',e=>{const b=e.target.closest('.opts button,.ghost:not(#mute),#hide,#steal');if(b)SFX.click()});
+vReady();
+}
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
